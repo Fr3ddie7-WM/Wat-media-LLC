@@ -26,7 +26,7 @@ window.WAT_SITE_CONFIG = {
   },
   "analytics": {
     "ga4": "G-L7QL14T2RQ",
-    "meta": ""
+    "meta": "1026445187175590"
   },
   "calendar": {
     "url": "https://api.leadconnectorhq.com/widget/booking/3cVyLTPlfCQbjkiLwcYC",

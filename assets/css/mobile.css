@@ -46,12 +46,8 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #14
 .form-return .btn{width:100%;margin-top:10px;min-height:52px;white-space:normal}
 .page-video.vertical-video{aspect-ratio:9/16;max-height:none;object-fit:contain}
 .mobile-bar[aria-hidden="true"]{pointer-events:none}
-.is-editing .mobile-bar,.has-open-menu .mobile-bar,.has-consent-panel .mobile-bar{transform:translateY(160%);opacity:0;pointer-events:none}
+.is-editing .mobile-bar,.has-open-menu .mobile-bar{transform:translateY(160%);opacity:0;pointer-events:none}
 .site-footer .footer-bottom a,.landing-footer nav a{display:inline-flex;align-items:center;min-height:44px}
-.cookie-choice button{min-height:48px;font-size:14px;line-height:1.4}
-.cookie-choice{bottom:calc(12px + env(safe-area-inset-bottom,0px));max-height:calc(100dvh - 36px - env(safe-area-inset-top,0px));overflow-y:auto;overscroll-behavior:contain}
-.cookie-choice .page-actions{display:flex;flex-wrap:wrap;align-items:stretch;gap:10px}
-.cookie-choice .page-actions button{flex:1;white-space:normal}
 @media(min-width:641px){
   .form-panel{padding:32px}
   .request-form{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:18px}

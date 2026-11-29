@@ -6,7 +6,7 @@
   let actionsObserved=false,isEditing=false;
   function refreshMobileActions(){
     if(!actionBar)return;
-    const hidden=!actionsObserved||visibleActions.size>0||isEditing||document.body.classList.contains('has-open-menu')||document.body.classList.contains('has-consent-panel');
+    const hidden=!actionsObserved||visibleActions.size>0||isEditing||document.body.classList.contains('has-open-menu');
     actionBar.classList.toggle('is-hidden',hidden);
     actionBar.setAttribute('aria-hidden',String(hidden));actionBar.inert=hidden;
   }
@@ -30,14 +30,13 @@
     read(store,key){try{return JSON.parse(store.getItem(key))}catch{return null}},
     write(store,key,value){try{store.setItem(key,JSON.stringify(value));return true}catch{return false}}
   };
+  // GA4 + Meta Pixel load from the <head> tag unless the visitor opted out (window.WAT_ANALYTICS_OFF).
   const analytics=config.analytics||{};
-  const hasAnalytics=!isPreview&&(/^(G-[A-Z0-9]+)$/.test(analytics.ga4||'')||/^\d{6,}$/.test(analytics.meta||''));
-  let analyticsStarted=false;
-  let consent=storage.read(localStore,'wat:consent:v1');
+  const OPTOUT_KEY='wat:analytics-optout';
   const track=(name,parameters={})=>{
-    if(!hasAnalytics||!consent?.analytics)return;
+    if(window.WAT_ANALYTICS_OFF)return;
     if(window.gtag)window.gtag('event',name,parameters);
-    if(window.fbq&&name!=='generate_lead')window.fbq('trackCustom',name,parameters);
+    if(window.fbq)window.fbq('trackCustom',name,parameters);
   };
   function receipt(){
     const kind=document.body.dataset.leadType;
@@ -45,57 +44,42 @@
     const data=storage.read(sessionStore,'wat:receipt:'+kind);
     return data&&data.kind===kind&&typeof data.id==='string'&&Number.isFinite(data.at)&&Date.now()>=data.at&&Date.now()-data.at<7200000?data:null;
   }
-  function trackConfirmedLead(){
-    const data=receipt();
-    if(!data||!hasAnalytics||!consent?.analytics)return;
-    if(storage.read(sessionStore,'wat:tracked:'+data.id))return;
-    track('generate_lead',{lead_type:data.kind,event_id:data.id});
-    if(window.fbq)window.fbq('track','Lead',{content_name:data.kind},{eventID:data.id});
-    storage.write(sessionStore,'wat:tracked:'+data.id,true);
-  }
-  function startAnalytics(){
-    if(!hasAnalytics||!consent?.analytics||analyticsStarted)return;
-    analyticsStarted=true;
-    if(/^G-[A-Z0-9]+$/.test(analytics.ga4||'')){
-      window.dataLayer=window.dataLayer||[];
-      window.gtag=window.gtag||function(){window.dataLayer.push(arguments)};
-      window.gtag('js',new Date());
-      window.gtag('config',analytics.ga4,{anonymize_ip:true});
-      const script=document.createElement('script');script.async=true;
-      script.src='https://www.googletagmanager.com/gtag/js?id='+encodeURIComponent(analytics.ga4);
-      document.head.appendChild(script);
-    }
-    if(/^\d{6,}$/.test(analytics.meta||'')){
-      const pixel=function(){pixel.callMethod?pixel.callMethod.apply(pixel,arguments):pixel.queue.push(arguments)};
-      pixel.queue=[];pixel.loaded=true;pixel.version='2.0';pixel.push=pixel;
-      window.fbq=window.fbq||pixel;window._fbq=window.fbq;
-      const script=document.createElement('script');script.async=true;script.src='https://connect.facebook.net/en_US/fbevents.js';document.head.appendChild(script);
-      window.fbq('init',analytics.meta);window.fbq('track','PageView');
-    }
-    trackConfirmedLead();
-  }
-  if(hasAnalytics){
-    const banner=document.createElement('aside');banner.className='cookie-choice';banner.hidden=Boolean(consent);
-    banner.setAttribute('aria-label','Analytics choices');
-    const privacy=document.querySelector('[data-privacy-link]')?.href||'privacy/index.html';
-    banner.innerHTML='<p>May we use analytics to see what’s useful and improve our marketing? Request forms work either way. <a href="'+privacy+'">Privacy details</a></p><div class="page-actions"><button class="btn btn-primary" data-consent-accept>Accept analytics</button><button class="consent-decline" data-consent-decline>Essential only</button></div>';
-    document.body.appendChild(banner);
-    document.body.classList.toggle('has-consent-panel',!banner.hidden);refreshMobileActions();
-    function choose(accept){
-      consent={analytics:accept,at:Date.now()};storage.write(localStore,'wat:consent:v1',consent);banner.hidden=true;
-      document.body.classList.remove('has-consent-panel');refreshMobileActions();
-      if(analytics.ga4)window['ga-disable-'+analytics.ga4]=!accept;
-      if(window.gtag)window.gtag('consent','update',{analytics_storage:accept?'granted':'denied',ad_storage:accept?'granted':'denied',ad_user_data:accept?'granted':'denied',ad_personalization:accept?'granted':'denied'});
-      if(window.fbq)window.fbq('consent',accept?'grant':'revoke');
-      if(accept)startAnalytics();
-    }
-    banner.querySelector('[data-consent-accept]').addEventListener('click',()=>choose(true));
-    banner.querySelector('[data-consent-decline]').addEventListener('click',()=>choose(false));
-    document.querySelectorAll('[data-cookie-settings]').forEach(button=>{
-      button.hidden=false;button.addEventListener('click',()=>{banner.hidden=false;document.body.classList.add('has-consent-panel');refreshMobileActions();banner.querySelector('button').focus()});
+  function clearTrackingCookies(){
+    const host=location.hostname.split('.');
+    const domains=['',...host.map((_,i)=>host.slice(i).join('.')).filter(d=>d.includes('.'))];
+    document.cookie.split(';').map(c=>c.split('=')[0].trim()).filter(n=>/^(_ga|_gid|_gat|_fbp|_fbc)/.test(n)).forEach(name=>{
+      domains.forEach(domain=>{document.cookie=name+'=; Max-Age=0; path=/'+(domain?'; domain=.'+domain:'')});
     });
-    if(consent?.analytics)startAnalytics();
   }
+  function optOut(){
+    try{localStore?.setItem(OPTOUT_KEY,'1');localStore?.removeItem('wat:consent:v1')}catch{}
+    window.WAT_ANALYTICS_OFF=true;
+    if(analytics.ga4)window['ga-disable-'+analytics.ga4]=true;
+    if(window.gtag)window.gtag('consent','update',{analytics_storage:'denied',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});
+    if(window.fbq)window.fbq('consent','revoke');
+    clearTrackingCookies();
+  }
+  function optIn(){
+    try{localStore?.removeItem(OPTOUT_KEY);localStore?.removeItem('wat:consent:v1')}catch{}
+    location.reload();
+  }
+  document.querySelectorAll('[data-cookie-settings]').forEach(button=>{
+    button.hidden=false;button.setAttribute('aria-expanded','false');
+    const panel=document.createElement('span');panel.className='analytics-choice';panel.hidden=true;panel.setAttribute('role','status');
+    button.after(panel);
+    function render(){
+      const off=Boolean(window.WAT_ANALYTICS_OFF);
+      panel.textContent=off?'Analytics and ad tracking are off in this browser. ':'This site uses Google Analytics and the Meta Pixel to measure visits and ads. ';
+      const action=document.createElement('button');action.type='button';action.className='cookie-settings';
+      action.textContent=off?'Turn back on':'Turn off';
+      action.addEventListener('click',()=>{if(off)optIn();else{optOut();render();panel.querySelector('button').focus()}});
+      panel.appendChild(action);
+    }
+    button.addEventListener('click',()=>{
+      const open=panel.hidden;panel.hidden=!open;button.setAttribute('aria-expanded',String(open));
+      if(open){render();panel.querySelector('button').focus()}
+    });
+  });
   document.addEventListener('click',event=>{
     const anchor=event.target.closest?.('a');if(!anchor)return;
     const href=anchor.getAttribute('href')||'';
@@ -112,7 +96,6 @@
     const copy=document.querySelector('[data-confirmation-copy]');
     if(heading)heading.textContent={call:'Your call request is in.',audit:'Your audit request is in.',mockup:'Your mockup request is in.'}[submitted.kind];
     if(copy)copy.textContent='Thanks for sending your details. Freddie will follow up using the contact information you provided.';
-    trackConfirmedLead();
   }
   if(document.body.dataset.page!=='home'){
     const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
