@@ -9,7 +9,7 @@ import re, shutil
 ROOT=Path(__file__).resolve().parent.parent
 OUT=ROOT/'dist'
 DOMAIN='https://watmediallc.com'
-ROUTES=['system','work','work/davis-roofing','guarantee','about','book','thank-you','audit','audit-thanks','free-mockup','mockup-thanks','privacy','terms']
+ROUTES=['system','work','work/davis-roofing','guarantee','about','book','thank-you','audit','audit-thanks','free-mockup','mockup-thanks','privacy','terms','booked']
 PAGES=[Path('index.html'),Path('404.html')]+[Path(route)/'index.html' for route in ROUTES]
 ALIASES={
  'contact.html':('book/index.html',301),'privacy-policy.html':('privacy/index.html',301),
@@ -33,7 +33,7 @@ for route in ROUTES:
     redirects.append('/'+route+'/index.html /'+route+'/ 301')
 redirects.append('/index.html / 301')
 (ROOT/'_redirects').write_text('\n'.join(redirects)+'\n')
-indexable=['','system/','work/','work/davis-roofing/','guarantee/','about/']
+indexable=['','system/','work/','work/davis-roofing/','guarantee/','about/','book/']
 (ROOT/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join('  <url><loc>'+DOMAIN+'/'+p+'</loc></url>\n' for p in indexable)+'</urlset>\n')
 (ROOT/'robots.txt').write_text('User-agent: *\nAllow: /\nSitemap: '+DOMAIN+'/sitemap.xml\n')
 

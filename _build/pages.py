@@ -16,7 +16,8 @@ ROUTES = {
     'about':'about/index.html', 'book':'book/index.html', 'thank-you':'thank-you/index.html',
     'audit':'audit/index.html', 'audit-thanks':'audit-thanks/index.html',
     'free-mockup':'free-mockup/index.html', 'mockup-thanks':'mockup-thanks/index.html',
-    'privacy':'privacy/index.html', 'terms':'terms/index.html', '404':'404.html'
+    'privacy':'privacy/index.html', 'terms':'terms/index.html', '404':'404.html',
+    'booked':'booked/index.html'
 }
 META = {
  'system':('How It Works | WAT Media, Shenandoah Valley','See how WAT Media connects Meta ads, websites, video and follow-up for home-service businesses in the Shenandoah Valley.'),
@@ -30,12 +31,13 @@ META = {
  'audit-thanks':('Your Audit Request | WAT Media','Next steps for your free WAT Media lead audit.'),
  'free-mockup':('Free Homepage Mockup | WAT Media','See what a clearer homepage could look like for your home-service business. Request a free custom homepage mockup from WAT Media.'),
  'mockup-thanks':('Your Mockup Request | WAT Media','Next steps for your free WAT Media homepage mockup.'),
+ 'booked':('Your Call Is Booked | WAT Media','Your WAT Media strategy call is booked. Here’s what to have ready.'),
  'privacy':('Privacy Policy | WAT Media LLC','How WAT Media LLC collects, uses and protects information from its website, forms, chat, text messages and analytics, and the choices you have.'),
  'terms':('Terms of Service | WAT Media LLC','Terms for using watmediallc.com and working with WAT Media LLC: services, the 30-day lead guarantee, payments, ownership and text messaging.'),
  '404':('Page Not Found | WAT Media','Find your way back to WAT Media or request a free strategy call.')
 }
-LANDING = {'audit','free-mockup','audit-thanks','mockup-thanks','thank-you'}
-NOINDEX = LANDING | {'book','privacy','terms','404'}
+LANDING = {'audit','free-mockup','audit-thanks','mockup-thanks','thank-you','booked'}
+NOINDEX = LANDING | {'privacy','terms','404'}
 LEAD_TYPES = {'thank-you':'call','audit-thanks':'audit','mockup-thanks':'mockup'}
 home_style = re.search(r'<style>([\s\S]*?)</style>',HOME).group(1)
 (ROOT/'assets/css/site-theme.css').write_text(home_style+'\n')
@@ -91,7 +93,7 @@ def expand(current,text):
         kind,value=match.group(1),match.group(2)
         if kind=='URL':return url(current,value)
         if kind=='ASSET':return asset(current,value)
-        if kind=='CALENDAR':return escape(CONFIG['calendar']['url'],quote=True)
+        if kind=='CALENDAR':return escape(CONFIG['calendar'][value],quote=True)
         if kind=='FORM':
             form_kind,suffix=value.split(':')
             return lead_form(current,form_kind,suffix)

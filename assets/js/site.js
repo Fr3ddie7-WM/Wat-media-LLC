@@ -106,51 +106,6 @@
   });
   document.querySelectorAll('video').forEach(video=>video.addEventListener('play',()=>track('reel_play',{location:video.closest('section')?.id||document.body.dataset.page||'home'}),{once:true}));
 
-  document.querySelectorAll('form[data-lead-form]').forEach(form=>{
-    const button=form.querySelector('button[type="submit"]');
-    const status=form.querySelector('.form-status');
-    const originalLabel=button.textContent;
-    const phone=form.querySelector('[name="phone"]');
-    const sms=form.querySelector('[name="sms_consent"]');
-    const checkPhone=()=>phone?.setCustomValidity(sms?.checked&&!phone.value.trim()?'Add a phone number if you would like text messages.':'');
-    phone?.addEventListener('input',checkPhone);sms?.addEventListener('change',checkPhone);
-    form.addEventListener('submit',async event=>{
-      event.preventDefault();
-      checkPhone();
-      if(!form.reportValidity())return;
-      if(form.elements.namedItem('_gotcha')?.value){status.textContent='Please try again.';status.dataset.state='error';return;}
-      const kind=form.dataset.leadForm;
-      const data=new FormData(form);
-      data.set('lead_type',kind);
-      data.set('sms_consent',form.querySelector('[name="sms_consent"]')?.checked?'yes':'no');
-      data.set('submitted_at',new Date().toISOString());
-      if((config.forms?.mode||'email')!=='formspree'||!/^https:\/\/formspree\.io\/f\/[A-Za-z0-9]+$/.test(config.forms?.endpoint||'')){
-        const labels={name:'Name',business:'Business',website:'Website or Facebook',email:'Email',phone:'Phone',message:'Notes',sms_consent:'SMS consent'};
-        const lines=['Hi Freddie,','',kind==='audit'?'I’d like a free lead audit.':kind==='mockup'?'I’d like a free homepage mockup.':'I’d like to arrange a strategy call.',''];
-        for(const [key,label] of Object.entries(labels))if(data.get(key))lines.push(label+': '+data.get(key));
-        if(data.get('sms_consent')==='yes'&&data.get('sms_consent_text'))lines.push('SMS consent text: '+data.get('sms_consent_text'),'Requested at: '+data.get('submitted_at'));
-        const subject={call:'Strategy call request',audit:'Free lead audit request',mockup:'Free homepage mockup request'}[kind];
-        const mail='mailto:'+config.contact.email+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(lines.join('\n'));
-        status.textContent='Your email app should open with your request. Send the email to finish.';status.dataset.state='info';
-        const fallback=document.createElement('a');fallback.href=mail;fallback.textContent='Open the email draft';fallback.style.textDecoration='underline';
-        status.appendChild(document.createTextNode(' '));status.appendChild(fallback);
-        location.href=mail;
-        return;
-      }
-      button.disabled=true;button.textContent='Sending…';status.textContent='';status.dataset.state='';
-      try{
-        const response=await fetch(config.forms.endpoint,{method:'POST',headers:{Accept:'application/json'},body:data});
-        if(!response.ok)throw new Error('Submission not accepted');
-        const id=window.crypto?.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2);
-        const saved=storage.write(sessionStore,'wat:receipt:'+kind,{id,kind,at:Date.now()});
-        if(saved){location.assign(form.dataset.success);return;}
-        status.textContent='Your request was sent. Freddie will follow up with you.';status.dataset.state='success';button.textContent='Request sent';
-      }catch{
-        status.textContent='Your request wasn’t sent. Please try again, or email Freddie using the link below.';status.dataset.state='error';
-        button.disabled=false;button.textContent=originalLabel;status.focus();
-      }
-    });
-  });
   const submitted=receipt();
   if(submitted){
     const heading=document.querySelector('[data-confirmation-title]');

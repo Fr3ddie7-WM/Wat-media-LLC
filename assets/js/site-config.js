@@ -1,11 +1,27 @@
 window.WAT_SITE_CONFIG = {
   "forms": {
-    "mode": "email",
-    "endpoint": "",
     "embeds": {
-      "call": "",
-      "audit": "",
-      "mockup": ""
+      "call": {
+        "src": "https://api.leadconnectorhq.com/widget/form/io6YaCepLV7hKjVWlqJo",
+        "id": "inline-io6YaCepLV7hKjVWlqJo",
+        "formId": "io6YaCepLV7hKjVWlqJo",
+        "name": "Free Strategy Call",
+        "height": 740
+      },
+      "audit": {
+        "src": "https://api.leadconnectorhq.com/widget/form/dlZM7u0lGdNfZrVqkKzt",
+        "id": "inline-dlZM7u0lGdNfZrVqkKzt",
+        "formId": "dlZM7u0lGdNfZrVqkKzt",
+        "name": "Free Lead Audit",
+        "height": 820
+      },
+      "mockup": {
+        "src": "https://api.leadconnectorhq.com/widget/form/ZE5jGqyVe2dAGsL2iY3U",
+        "id": "inline-ZE5jGqyVe2dAGsL2iY3U",
+        "formId": "ZE5jGqyVe2dAGsL2iY3U",
+        "name": "Free Homepage Mockup",
+        "height": 820
+      }
     }
   },
   "analytics": {
@@ -14,7 +30,8 @@ window.WAT_SITE_CONFIG = {
   },
   "calendar": {
     "url": "https://api.leadconnectorhq.com/widget/booking/3cVyLTPlfCQbjkiLwcYC",
-    "confirmationRedirectConfigured": false
+    "confirmationRedirectConfigured": false,
+    "embed": "https://api.leadconnectorhq.com/widget/bookings/consult-call-iyca0"
   },
   "contact": {
     "email": "freddie@watmediallc.com",
