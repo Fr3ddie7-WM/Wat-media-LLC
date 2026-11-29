@@ -4,6 +4,7 @@ Source design is kept untouched in _build/design-05.html. Run: python3 _build/bu
 import os, re, json
 from components import request_form
 from css_tools import gate_hover
+from tracking import head_tags, body_end_tags
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 CONFIG = json.loads(open(os.path.join(HERE,'site_config.json'),encoding='utf-8').read())
@@ -120,7 +121,7 @@ page_links = {'#how':'system/index.html','#work':'work/index.html',
               'privacy-policy.html':'privacy/index.html','terms-of-service.html':'terms/index.html'}
 s = re.sub(r'href="([^"]+)"',lambda m:'href="'+page_links.get(m.group(1),m.group(1))+'"',s)
 s = s.replace('<body id="top">','<body id="top" data-page="home">')
-s = s.replace('</head>','<link rel="stylesheet" href="assets/css/consent.css">\n'
+s = s.replace('</head>',head_tags(CONFIG)+'\n'
               '<link rel="stylesheet" href="assets/css/pages.css">\n'
               '<link rel="stylesheet" href="assets/css/mobile.css">\n'
               '<script src="assets/js/site-config.js" defer></script>\n'
@@ -149,6 +150,8 @@ s = re.sub(r'<style>([\s\S]*?)</style>',lambda m:'<style>'+gate_hover(m.group(1)
 if '<iframe' in s and 'https://link.msgsndr.com/js/form_embed.js' not in s:
     s = s.replace('</body>','<script src="https://link.msgsndr.com/js/form_embed.js" defer></script></body>')
 
+assert s.count('</body>')==1
+s = s.replace('</body>',body_end_tags(CONFIG)+'</body>')
 open(os.path.join(ROOT, 'index.html'), 'w', encoding='utf-8').write(s)
 left = len(re.findall(r'class="ph"', s))
 print(f'ok · {left} visible placeholders')
