@@ -24,9 +24,16 @@ def clean_url(path):
     return '/'+path.replace('index.html','')
 
 redirects=['# Earlier page URLs; temporary redirects keep deferred offers reversible.']
+# An alias named like a real page folder (thank-you.html vs thank-you/) must not exist as a file:
+# Netlify would serve it at /thank-you and 301 /thank-you/ there. Those rely on the .html redirect only.
+SHADOWING={old for old,(dest,_) in ALIASES.items() if old.removesuffix('.html')+'/index.html'==dest}
 for old,(dest,status) in ALIASES.items():
     label='Continue to WAT Media'
     stub='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><meta http-equiv="refresh" content="0;url='+escape(dest,quote=True)+'"><title>Page moved | WAT Media</title><link rel="canonical" href="'+DOMAIN+clean_url(dest)+'"></head><body><p><a href="'+escape(dest,quote=True)+'">'+label+'</a></p></body></html>\n'
+    if old in SHADOWING:
+        (ROOT/old).unlink(missing_ok=True)
+        redirects.append('/'+old+' '+clean_url(dest)+' '+str(status))
+        continue
     (ROOT/old).write_text(stub)
     redirects.extend(['/'+old+' '+clean_url(dest)+' '+str(status),'/'+old.removesuffix('.html')+' '+clean_url(dest)+' '+str(status)])
 for route in ROUTES:
@@ -69,6 +76,6 @@ while pending:
         if rel not in assets:assets.add(rel);pending.append(rel)
 for path in assets:
     out=OUT/path;out.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(ROOT/path,out)
-for path in [*ALIASES,'_redirects','robots.txt','sitemap.xml']:
+for path in [*(a for a in ALIASES if a not in SHADOWING),'_redirects','robots.txt','sitemap.xml']:
     shutil.copy2(ROOT/path,OUT/path)
 print('Exported '+str(len(PAGES))+' pages and '+str(len(assets))+' referenced assets to dist/.')
