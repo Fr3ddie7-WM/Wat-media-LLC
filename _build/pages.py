@@ -22,7 +22,7 @@ META = {
  'system':('How It Works | WAT Media, Shenandoah Valley','See how WAT Media connects Meta ads, websites, video and follow-up for home-service businesses in the Shenandoah Valley.'),
  'work':('Our Work | WAT Media, Shenandoah Valley','Explore real video, website and Meta advertising projects for Davis Roofing, Gilliams Pressure Washing and other WAT Media clients.'),
  'davis':('Davis Roofing Project | WAT Media','A look at the website, Meta ads, on-site video and lead tracking work for Davis Roofing & Exteriors in Staunton, Virginia.'),
- 'guarantee':('The 30-Day Lead Guarantee | WAT Media','Read what counts as a lead, when the 30-day clock starts and how the management-fee pause works. Ad spend is separate.'),
+ 'guarantee':('The 30-Day Lead Guarantee | WAT Media','Read what counts as a lead, when the 30-day clock starts and how the 30-day free trial and billing work. Ad spend is separate.'),
  'about':('Meet Freddie Watkins | WAT Media','Meet Freddie, the person behind WAT Media. Video, websites, Meta ads and follow-up for home-service businesses in the Shenandoah Valley.'),
  'book':('Request a Free Strategy Call | WAT Media','Talk with Freddie about your lead target, service area, ad budget and monthly plan. Request your free WAT Media strategy call.'),
  'thank-you':('Your Next Steps | WAT Media','What to have ready for your WAT Media strategy call, and how to get in touch with Freddie.'),
