@@ -1,8 +1,8 @@
 """Site-wide tracking tags, shared by build.py (homepage) and pages.py (every other page).
 
-GA4 and the Meta Pixel load by default. A visitor who opts out with the footer
+GA4, the Meta Pixel and GoHighLevel external tracking load by default. A visitor who opts out with the footer
 "Analytics choices" link gets localStorage['wat:analytics-optout']='1', and then
-neither tag loads on any page. Visitors who chose "Essential only" on the old
+none of them loads on any page. Visitors who chose "Essential only" on the old
 consent banner (wat:consent:v1 with analytics:false) stay opted out.
 """
 import re
@@ -18,6 +18,8 @@ def head_tags(config):
     ga4, pixel = analytics.get('ga4', ''), analytics.get('meta', '')
     assert re.fullmatch(r'G-[A-Z0-9]+', ga4), ga4
     assert re.fullmatch(r'\d{6,}', pixel), pixel
+    ghl = analytics.get('ghl', '')
+    assert re.fullmatch(r'tk_[0-9a-f]{32}', ghl), ghl
     tags = (
         # GA4 + Meta Pixel base code, skipped when the visitor has opted out.
         "<script>(function(){var ga='" + ga4 + "',px='" + pixel + "',off=location.protocol==='file:';"
@@ -30,7 +32,10 @@ def head_tags(config):
         "!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};"
         "if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;"
         "s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');"
-        "fbq('init',px);fbq('track','PageView')})();</script>"
+        "fbq('init',px);fbq('track','PageView');"
+        # GoHighLevel external tracking (page views + form attribution in the CRM).
+        "var h=document.createElement('script');h.src='https://link.msgsndr.com/js/external-tracking.js';"
+        "h.setAttribute('data-tracking-id','" + ghl + "');document.head.appendChild(h)})();</script>"
         '<noscript><img height="1" width="1" style="display:none" alt="" '
         'src="https://www.facebook.com/tr?id=' + pixel + '&amp;ev=PageView&amp;noscript=1"></noscript>'
         # Conversion events by page path, once per page load.
